@@ -1,0 +1,9 @@
+{
+  "name": "tournament-overlay-system",
+  "version": "2.0.0",
+  "description": "Tournament overlay system for OBS, deployable on Vercel",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev"
+  }
+}

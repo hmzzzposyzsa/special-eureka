@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Match Overlay</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&display=swap');
+
+  :root {
+    --box-width: 380px;
+    --center-gap: 160px;
+    --blue: #1c6fe0;
+    --blue-dark: #0d3f8c;
+    --orange: #e6650f;
+    --orange-dark: #99420a;
+    --red-dot: #ff2f2f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: transparent;
+    font-family: 'Bebas Neue', sans-serif;
+    overflow: hidden;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  #banner {
+    position: relative;
+    width: 100%;
+    max-width: 1400px;
+    height: 96px;
+    margin-top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 15% 50%, rgba(255,255,255,0.05) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 50%, rgba(255,255,255,0.05) 0%, transparent 55%),
+      linear-gradient(180deg, #16181c 0%, #050608 100%);
+    border-top: 1px solid rgba(255,255,255,0.18);
+    border-bottom: 2px solid rgba(0,0,0,0.6);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.55);
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5));
+  }
+
+  .cloud-decor {
+    position: absolute;
+    top: 0;
+    width: 220px;
+    height: 100%;
+    opacity: 0.16;
+    background-repeat: no-repeat;
+    background-size: contain;
+    pointer-events: none;
+  }
+  .cloud-decor.left {
+    left: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 96'><g fill='none' stroke='white' stroke-width='2'><path d='M10 70 Q30 50 50 65 Q65 45 85 60 Q100 45 120 58'/><path d='M0 40 Q20 25 40 38 Q55 20 75 35'/><path d='M5 85 Q35 78 60 85'/></g></svg>");
+    background-position: left center;
+  }
+  .cloud-decor.right {
+    right: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 96'><g fill='none' stroke='white' stroke-width='2'><path d='M210 70 Q190 50 170 65 Q155 45 135 60 Q120 45 100 58'/><path d='M220 40 Q200 25 180 38 Q165 20 145 35'/><path d='M215 85 Q185 78 160 85'/></g></svg>");
+    background-position: right center;
+  }
+
+  .team-side {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    width: var(--box-width);
+    gap: 0;
+    position: relative;
+    z-index: 2;
+  }
+  .team-left { justify-content: flex-end; }
+  .team-right { justify-content: flex-start; }
+
+  .team-name {
+    color: #fff;
+    font-family: 'Permanent Marker', cursive;
+    font-size: 2rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.7), 0 0 10px rgba(255,255,255,0.15);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 240px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    padding: 0 16px;
+  }
+  .updating-text { opacity: 0; transform: translateY(-5px); }
+
+  .score-box {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 2.1rem;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    position: relative;
+    flex-shrink: 0;
+    border: 2px solid rgba(255,255,255,0.35);
+  }
+  .score-blue {
+    background: linear-gradient(160deg, var(--blue) 0%, var(--blue-dark) 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 12% 100%);
+  }
+  .score-orange {
+    background: linear-gradient(200deg, var(--orange) 0%, var(--orange-dark) 100%);
+    clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%);
+  }
+  .score-box.pulse { animation: pop 0.45s ease-out; }
+  @keyframes pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.18); filter: brightness(1.5); }
+    100% { transform: scale(1); }
+  }
+
+  .center-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: var(--center-gap);
+    height: 100%;
+    position: relative;
+    z-index: 2;
+    gap: 3px;
+  }
+
+  .center-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .match-label {
+    font-family: 'Permanent Marker', cursive;
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    color: #ffb347;
+    text-shadow: 0 0 6px rgba(255,140,0,0.6);
+    white-space: nowrap;
+  }
+
+  .logo-ring {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #1b2230, #05070c 75%);
+    border: 2px solid rgba(255,255,255,0.35);
+    box-shadow: 0 0 12px rgba(80,150,255,0.35), inset 0 0 6px rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .logo-ring img {
+    width: 72%;
+    height: 72%;
+    object-fit: contain;
+  }
+
+  .dots-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .score-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #0b0d10;
+    border: 1.5px solid rgba(255,255,255,0.4);
+    box-shadow: inset 0 0 3px rgba(0,0,0,0.8);
+    transition: all 0.35s cubic-bezier(.175,.885,.32,1.275);
+  }
+  .score-dot.active {
+    background: var(--red-dot);
+    border-color: #fff;
+    box-shadow: 0 0 8px var(--red-dot), inset 0 0 3px #fff;
+    transform: scale(1.1);
+  }
+  .score-dot.active.pulse2 { animation: dot-pulse 0.5s ease-out; }
+  @keyframes dot-pulse {
+    0% { transform: scale(1); filter: brightness(1); }
+    50% { transform: scale(1.5); filter: brightness(2) drop-shadow(0 0 10px var(--red-dot)); }
+    100% { transform: scale(1.1); filter: brightness(1); }
+  }
+
+  .timer {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 0.95rem;
+    letter-spacing: 1px;
+    color: rgba(255,255,255,0.55);
+  }
+  .timer.running { color: #7ee787; }
+
+  @media (max-width: 768px) {
+    #banner { transform: scale(0.8); transform-origin: top center; }
+  }
+  @media (max-width: 600px) {
+    #banner { transform: scale(0.65); transform-origin: top center; }
+  }
+  @media (max-width: 480px) {
+    #banner { transform: scale(0.5); transform-origin: top center; }
+  }
+</style>
+</head>
+<body>
+  <div id="banner">
+    <div class="cloud-decor left"></div>
+
+    <div class="team-side team-left">
+      <span class="team-name" id="team1-name">TEAM A</span>
+      <div class="score-box score-blue" id="score1-box">0</div>
+    </div>
+
+    <div class="center-block">
+      <div class="timer" id="timer">00:00</div>
+      <div class="center-row">
+        <div class="dots-row" id="dots-left"></div>
+        <div class="logo-ring">
+          <img src="assets/logo-icon.png" alt="logo" id="center-logo">
+        </div>
+        <div class="dots-row" id="dots-right"></div>
+      </div>
+      <div class="match-label" id="match-label">MATCH 1</div>
+    </div>
+
+    <div class="team-side team-right">
+      <div class="score-box score-orange" id="score2-box">0</div>
+      <span class="team-name" id="team2-name">TEAM B</span>
+    </div>
+
+    <div class="cloud-decor right"></div>
+  </div>
+
+  <script>
+    const SERVER_URL = /* SERVER_URL_PLACEHOLDER */ "";
+    const MATCH_ID = /* MATCH_ID_PLACEHOLDER */ "";
+
+    const resolvedUrl = SERVER_URL || window.location.origin;
+    let resolvedMatchId = MATCH_ID;
+    if (!resolvedMatchId) {
+      const pathParts = window.location.pathname.split('/');
+      resolvedMatchId = pathParts[pathParts.length - 1] || "1";
+    }
+
+    let currentTeam1 = "", currentTeam2 = "";
+    let currentScore1 = 0, currentScore2 = 0;
+    let currentBestOf = 0;
+
+    function animateTextChange(element, newText) {
+      element.classList.add('updating-text');
+      setTimeout(() => {
+        element.textContent = newText;
+        element.classList.remove('updating-text');
+      }, 200);
+    }
+
+    function pulseBox(el) {
+      el.classList.remove('pulse');
+      void el.offsetWidth;
+      el.classList.add('pulse');
+    }
+
+    function updateDots(container, total, score, prevScore) {
+      if (container.children.length !== total) {
+        container.innerHTML = '';
+        for (let i = 0; i < total; i++) {
+          const dot = document.createElement('div');
+          dot.className = 'score-dot';
+          container.appendChild(dot);
+        }
+      }
+      const increased = score > prevScore;
+      for (let i = 0; i < total; i++) {
+        const dot = container.children[i];
+        const shouldBeActive = i < score;
+        const wasActive = dot.classList.contains('active');
+        if (shouldBeActive) {
+          dot.classList.add('active');
+          if (!wasActive && increased) {
+            dot.classList.add('pulse2');
+            dot.addEventListener('animationend', () => dot.classList.remove('pulse2'), { once: true });
+          }
+        } else {
+          dot.classList.remove('active', 'pulse2');
+        }
+      }
+    }
+
+    function formatTime(ms) {
+      const totalSec = Math.floor(ms / 1000);
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function updateOverlay(match) {
+      const t1NameEl = document.getElementById('team1-name');
+      if (match.team1 !== currentTeam1) {
+        animateTextChange(t1NameEl, match.team1);
+        currentTeam1 = match.team1;
+      }
+      const t2NameEl = document.getElementById('team2-name');
+      if (match.team2 !== currentTeam2) {
+        animateTextChange(t2NameEl, match.team2);
+        currentTeam2 = match.team2;
+      }
+
+      document.getElementById('match-label').textContent = match.matchLabel || match.name || '';
+
+      const s1Box = document.getElementById('score1-box');
+      const s2Box = document.getElementById('score2-box');
+      if (match.score1 !== currentScore1) {
+        s1Box.textContent = match.score1;
+        pulseBox(s1Box);
+      }
+      if (match.score2 !== currentScore2) {
+        s2Box.textContent = match.score2;
+        pulseBox(s2Box);
+      }
+
+      const totalDots = Math.floor(match.bestOf / 2) + 1;
+      updateDots(document.getElementById('dots-left'), totalDots, match.score1, currentScore1);
+      updateDots(document.getElementById('dots-right'), totalDots, match.score2, currentScore2);
+
+      currentScore1 = match.score1;
+      currentScore2 = match.score2;
+      currentBestOf = match.bestOf;
+
+      if (match.boxWidth) document.documentElement.style.setProperty('--box-width', match.boxWidth + 'px');
+      if (match.centerGap) document.documentElement.style.setProperty('--center-gap', match.centerGap + 'px');
+
+      const timerEl = document.getElementById('timer');
+      let elapsed = match.timerElapsedMs || 0;
+      if (match.timerRunning && match.timerStartedAt) {
+        elapsed += Date.now() - match.timerStartedAt;
+      }
+      timerEl.textContent = formatTime(elapsed);
+      timerEl.classList.toggle('running', !!match.timerRunning);
+    }
+
+    async function poll() {
+      try {
+        const res = await fetch(`${resolvedUrl}/api/matches/${resolvedMatchId}`, { cache: 'no-store' });
+        if (res.ok) {
+          const match = await res.json();
+          updateOverlay(match);
+        }
+      } catch (err) {
+        console.error('Overlay poll failed:', err);
+      }
+    }
+
+    poll();
+    setInterval(poll, 1000);
+  </script>
+</body>
+</html>

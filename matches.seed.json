@@ -1,0 +1,47 @@
+{
+  "1": {
+    "id": "1",
+    "name": "Live Stream 1",
+    "team1": "509",
+    "team2": "KUDA JR",
+    "score1": 1,
+    "score2": 0,
+    "bestOf": 3,
+    "boxWidth": 380,
+    "centerGap": 160,
+    "matchLabel": "MATCH 1",
+    "timerElapsedMs": 0,
+    "timerRunning": false,
+    "timerStartedAt": null
+  },
+  "2": {
+    "id": "2",
+    "name": "Live Stream 2",
+    "team1": "TEAM KAPPA",
+    "team2": "TEAM OMEGA",
+    "score1": 0,
+    "score2": 0,
+    "bestOf": 3,
+    "boxWidth": 380,
+    "centerGap": 160,
+    "matchLabel": "MATCH 2",
+    "timerElapsedMs": 0,
+    "timerRunning": false,
+    "timerStartedAt": null
+  },
+  "3": {
+    "id": "3",
+    "name": "Live Stream 3",
+    "team1": "TEAM X",
+    "team2": "TEAM Y",
+    "score1": 0,
+    "score2": 0,
+    "bestOf": 3,
+    "boxWidth": 380,
+    "centerGap": 160,
+    "matchLabel": "MATCH 3",
+    "timerElapsedMs": 0,
+    "timerRunning": false,
+    "timerStartedAt": null
+  }
+}

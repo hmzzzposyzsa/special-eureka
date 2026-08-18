@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tournament Overlay Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TOURNAMENT OVERLAY SYSTEM</h1>
+      <p>Manage scores and names for multiple concurrent live streams in real-time</p>
+      <div class="ip-badge" id="server-ip-badge">Connecting to server...</div>
+    </header>
+
+    <div id="dashboard-view">
+      <div class="matches-grid" id="matches-grid">
+        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+          Loading active live streams...
+        </div>
+      </div>
+    </div>
+
+    <div id="detail-view" class="detail-view">
+      <div class="back-link" onclick="showDashboard()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        Back to Dashboard
+      </div>
+
+      <div class="control-panel-grid">
+        <div class="control-card">
+          <div class="control-header">
+            <div>
+              <h2 id="control-live-name">Live Stream Settings</h2>
+              <div class="live-status">
+                <span class="live-dot"></span>
+                <span>Active Live Feed</span>
+              </div>
+            </div>
+            <div>
+              <span class="match-card-badge" id="control-live-id">ID: -</span>
+            </div>
+          </div>
+
+          <div class="control-inputs">
+            <div class="input-block">
+              <label for="input-match-label">Match Label (shown center of overlay)</label>
+              <input type="text" id="input-match-label" placeholder="MATCH 1" oninput="pushUpdates()">
+            </div>
+
+            <div class="team-input-group">
+              <div class="input-block">
+                <label for="input-team1">Team 1 Name (Left)</label>
+                <input type="text" id="input-team1" placeholder="TEAM 1" oninput="pushUpdates()">
+              </div>
+              <div class="input-block">
+                <label for="input-team2">Team 2 Name (Right)</label>
+                <input type="text" id="input-team2" placeholder="TEAM 2" oninput="pushUpdates()">
+              </div>
+            </div>
+
+            <div class="input-block">
+              <label for="select-best-of">Match Format</label>
+              <select id="select-best-of" onchange="pushUpdates()">
+                <option value="1">Best of 1 (First to 1 win)</option>
+                <option value="3" selected>Best of 3 (First to 2 wins)</option>
+                <option value="5">Best of 5 (First to 3 wins)</option>
+                <option value="7">Best of 7 (First to 4 wins)</option>
+              </select>
+            </div>
+
+            <div class="score-control-group">
+              <div class="score-adjuster">
+                <h4 id="label-score1">Team 1 Score</h4>
+                <div class="score-value-container">
+                  <button class="score-btn" onclick="adjustScore(1, -1)">-</button>
+                  <div class="score-value" id="val-score1">0</div>
+                  <button class="score-btn" onclick="adjustScore(1, 1)">+</button>
+                </div>
+              </div>
+
+              <div class="score-adjuster">
+                <h4 id="label-score2">Team 2 Score</h4>
+                <div class="score-value-container">
+                  <button class="score-btn" onclick="adjustScore(2, -1)">-</button>
+                  <div class="score-value" id="val-score2">0</div>
+                  <button class="score-btn" onclick="adjustScore(2, 1)">+</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:rgba(0,210,255,0.03);border:1px solid rgba(0,210,255,0.1);border-radius:12px;padding:20px;">
+              <h4 style="font-size:0.85rem;text-transform:uppercase;color:var(--text-muted);letter-spacing:1px;margin-bottom:16px;">&#9201; Match Timer</h4>
+              <div style="display:flex;align-items:center;gap:16px;">
+                <div id="timer-display" style="font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;min-width:110px;">00:00</div>
+                <div style="display:flex;gap:10px;">
+                  <button class="btn btn-secondary" id="btn-timer-start" onclick="timerAction('start')">Start</button>
+                  <button class="btn btn-secondary" id="btn-timer-pause" onclick="timerAction('pause')">Pause</button>
+                  <button class="btn btn-secondary" id="btn-timer-reset" onclick="timerAction('reset')">Reset</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="background:rgba(0,210,255,0.03);border:1px solid rgba(0,210,255,0.1);border-radius:12px;padding:20px;">
+              <h4 style="font-size:0.85rem;text-transform:uppercase;color:var(--text-muted);letter-spacing:1px;margin-bottom:16px;">&#9881; Layout Tuning (Live)</h4>
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div class="input-block">
+                  <label for="slider-box-width">Box Width: <span id="val-box-width">380</span>px</label>
+                  <input type="range" id="slider-box-width" min="150" max="600" value="380"
+                    style="width:100%;accent-color:var(--primary);"
+                    oninput="document.getElementById('val-box-width').textContent=this.value; pushUpdates()">
+                </div>
+                <div class="input-block">
+                  <label for="slider-center-gap">Center Gap: <span id="val-center-gap">160</span>px</label>
+                  <input type="range" id="slider-center-gap" min="80" max="400" value="160"
+                    style="width:100%;accent-color:var(--primary);"
+                    oninput="document.getElementById('val-center-gap').textContent=this.value; pushUpdates()">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-panel">
+          <div class="sidebar-card">
+            <h3>Overlay Integrations</h3>
+            <div class="action-list">
+              <div class="info-row">
+                <div class="info-label">OBS / Browser Source URL</div>
+                <div class="info-value">
+                  <span id="overlay-url-text">https://your-app.vercel.app/overlay/...</span>
+                  <button class="copy-btn" onclick="copyOverlayUrl()">Copy</button>
+                </div>
+              </div>
+
+              <a href="#" id="btn-open-overlay" target="_blank" class="btn btn-secondary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                Open Preview in New Tab
+              </a>
+
+              <a href="#" id="btn-download-overlay" class="btn btn-primary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                Download Overlay HTML
+              </a>
+            </div>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>How to use</h3>
+            <div style="font-size: 0.9rem; line-height: 1.5; color: var(--text-muted); display: flex; flex-direction: column; gap: 10px;">
+              <p><strong>Option A (Recommended for OBS):</strong> Download the HTML overlay file, add it as a <strong>Browser Source</strong> in OBS, and check "Local File".</p>
+              <p><strong>Option B (Direct URL):</strong> Add the Browser Source URL above directly in OBS (works from anywhere once deployed on Vercel).</p>
+              <p><strong>Live Syncing:</strong> The overlay checks for updates about once a second, so changes here appear on stream within a moment.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="create-modal">
+    <div class="modal">
+      <h3 class="modal-title">Create New Live Stream</h3>
+      <div class="control-inputs">
+        <div class="input-block">
+          <label for="modal-live-name">Live Stream Name</label>
+          <input type="text" id="modal-live-name" placeholder="e.g. Live Stream 4 - Valorant">
+        </div>
+        <div class="input-block">
+          <label for="modal-best-of">Initial Match Format</label>
+          <select id="modal-best-of">
+            <option value="1">Best of 1</option>
+            <option value="3" selected>Best of 3</option>
+            <option value="5">Best of 5</option>
+            <option value="7">Best of 7</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeCreateModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitCreateLive()">Create Stream</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let allMatches = [];
+    let activeMatchId = null;
+    let timerTickHandle = null;
+
+    async function loadConfig() {
+      try {
+        const res = await fetch('/api/config', { cache: 'no-store' });
+        const data = await res.json();
+        allMatches = data.matches;
+        document.getElementById('server-ip-badge').textContent = `Deployed at: ${data.host}`;
+        renderMatchesGrid();
+        refreshActiveDetail();
+      } catch (err) {
+        console.error("Error loading config from server:", err);
+      }
+    }
+
+    function refreshActiveDetail() {
+      if (!activeMatchId) return;
+      const match = allMatches.find(m => m.id === activeMatchId);
+      if (!match) return;
+
+      const t1Input = document.getElementById('input-team1');
+      const t2Input = document.getElementById('input-team2');
+      const labelInput = document.getElementById('input-match-label');
+
+      if (document.activeElement !== t1Input) t1Input.value = match.team1;
+      if (document.activeElement !== t2Input) t2Input.value = match.team2;
+      if (document.activeElement !== labelInput) labelInput.value = match.matchLabel || '';
+
+      document.getElementById('select-best-of').value = match.bestOf;
+      document.getElementById('val-score1').textContent = match.score1;
+      document.getElementById('val-score2').textContent = match.score2;
+      document.getElementById('label-score1').textContent = `${match.team1 || 'Team 1'} Score`;
+      document.getElementById('label-score2').textContent = `${match.team2 || 'Team 2'} Score`;
+      document.getElementById('slider-box-width').value = match.boxWidth || 380;
+      document.getElementById('val-box-width').textContent = match.boxWidth || 380;
+      document.getElementById('slider-center-gap').value = match.centerGap || 160;
+      document.getElementById('val-center-gap').textContent = match.centerGap || 160;
+
+      updateTimerDisplay(match);
+    }
+
+    function updateTimerDisplay(match) {
+      let elapsed = match.timerElapsedMs || 0;
+      if (match.timerRunning && match.timerStartedAt) {
+        elapsed += Date.now() - match.timerStartedAt;
+      }
+      const totalSec = Math.floor(elapsed / 1000);
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+
+      clearInterval(timerTickHandle);
+      if (match.timerRunning) {
+        timerTickHandle = setInterval(() => {
+          const now = Date.now();
+          const el = (match.timerElapsedMs || 0) + (now - match.timerStartedAt);
+          const ts = Math.floor(el / 1000);
+          const mm = String(Math.floor(ts / 60)).padStart(2, '0');
+          const ss = String(ts % 60).padStart(2, '0');
+          document.getElementById('timer-display').textContent = `${mm}:${ss}`;
+        }, 1000);
+      }
+    }
+
+    function renderMatchesGrid() {
+      const grid = document.getElementById('matches-grid');
+      grid.innerHTML = '';
+
+      allMatches.forEach(match => {
+        const card = document.createElement('div');
+        card.className = 'match-card';
+        card.onclick = () => showDetail(match.id);
+
+        card.innerHTML = `
+          <div>
+            <div class="match-card-header">
+              <span class="match-card-title">${match.name}</span>
+              <span class="match-card-badge">BO${match.bestOf}</span>
+            </div>
+            <div class="match-card-teams">
+              ${match.team1 || 'TEAM A'} <span class="match-card-vs">VS</span> ${match.team2 || 'TEAM B'}
+            </div>
+            <div class="match-card-score">
+              <span>${match.score1}</span>
+              <span style="font-size: 1rem; color: var(--text-muted);">-</span>
+              <span>${match.score2}</span>
+            </div>
+          </div>
+          <button class="card-action-btn">Manage Stream</button>
+        `;
+        grid.appendChild(card);
+      });
+
+      const createCard = document.createElement('div');
+      createCard.className = 'create-card';
+      createCard.onclick = openCreateModal;
+      createCard.innerHTML = `
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <h3>Create New Live</h3>
+        <p>Add a new concurrent tournament scoreboard</p>
+      `;
+      grid.appendChild(createCard);
+    }
+
+    function showDetail(id) {
+      activeMatchId = id;
+      const match = allMatches.find(m => m.id === id);
+      if (!match) return;
+
+      document.getElementById('control-live-name').textContent = match.name;
+      document.getElementById('control-live-id').textContent = `ID: ${match.id}`;
+
+      const overlayUrl = `${window.location.origin}/overlay/${match.id}`;
+      document.getElementById('overlay-url-text').textContent = overlayUrl;
+      document.getElementById('btn-open-overlay').href = `/overlay/${match.id}`;
+      document.getElementById('btn-download-overlay').href = `/api/download-overlay/${match.id}`;
+
+      refreshActiveDetail();
+
+      document.getElementById('dashboard-view').style.display = 'none';
+      document.getElementById('detail-view').style.display = 'block';
+    }
+
+    function showDashboard() {
+      activeMatchId = null;
+      clearInterval(timerTickHandle);
+      document.getElementById('detail-view').style.display = 'none';
+      document.getElementById('dashboard-view').style.display = 'block';
+    }
+
+    function openCreateModal() {
+      document.getElementById('create-modal').style.display = 'flex';
+    }
+
+    function closeCreateModal() {
+      document.getElementById('create-modal').style.display = 'none';
+      document.getElementById('modal-live-name').value = '';
+    }
+
+    async function submitCreateLive() {
+      const name = document.getElementById('modal-live-name').value.trim();
+      const bestOf = document.getElementById('modal-best-of').value;
+
+      if (!name) {
+        alert("Please enter a name for the live stream!");
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/matches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, bestOf })
+        });
+        const newMatch = await res.json();
+        closeCreateModal();
+        await loadConfig();
+        showDetail(newMatch.id);
+      } catch (err) {
+        console.error("Error creating stream:", err);
+      }
+    }
+
+    function adjustScore(teamNum, delta) {
+      const scoreEl = document.getElementById(`val-score${teamNum}`);
+      let currentVal = parseInt(scoreEl.textContent) || 0;
+      let newVal = Math.max(0, currentVal + delta);
+
+      const bestOf = parseInt(document.getElementById('select-best-of').value) || 3;
+      const maxWinsNeeded = Math.floor(bestOf / 2) + 1;
+      if (newVal > maxWinsNeeded) newVal = maxWinsNeeded;
+
+      scoreEl.textContent = newVal;
+      pushUpdates();
+    }
+
+    async function pushUpdates() {
+      if (!activeMatchId) return;
+
+      const team1 = document.getElementById('input-team1').value;
+      const team2 = document.getElementById('input-team2').value;
+      const matchLabel = document.getElementById('input-match-label').value;
+      const bestOf = document.getElementById('select-best-of').value;
+      const score1 = document.getElementById('val-score1').textContent;
+      const score2 = document.getElementById('val-score2').textContent;
+      const boxWidth = document.getElementById('slider-box-width').value;
+      const centerGap = document.getElementById('slider-center-gap').value;
+
+      document.getElementById('label-score1').textContent = `${team1.toUpperCase() || 'Team 1'} Score`;
+      document.getElementById('label-score2').textContent = `${team2.toUpperCase() || 'Team 2'} Score`;
+
+      try {
+        const res = await fetch(`/api/matches/${activeMatchId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ team1, team2, matchLabel, bestOf, score1, score2, boxWidth, centerGap })
+        });
+        const updated = await res.json();
+        const idx = allMatches.findIndex(m => m.id === activeMatchId);
+        if (idx !== -1) allMatches[idx] = updated;
+      } catch (err) {
+        console.error("Error pushing updates:", err);
+      }
+    }
+
+    async function timerAction(action) {
+      if (!activeMatchId) return;
+      try {
+        const res = await fetch(`/api/matches/${activeMatchId}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ timerAction: action })
+        });
+        const updated = await res.json();
+        const idx = allMatches.findIndex(m => m.id === activeMatchId);
+        if (idx !== -1) allMatches[idx] = updated;
+        updateTimerDisplay(updated);
+      } catch (err) {
+        console.error("Error controlling timer:", err);
+      }
+    }
+
+    function copyOverlayUrl() {
+      const urlText = document.getElementById('overlay-url-text').textContent;
+      navigator.clipboard.writeText(urlText).then(() => {
+        alert("Overlay URL copied to clipboard!");
+      }).catch(err => {
+        console.error("Could not copy:", err);
+      });
+    }
+
+    window.onload = () => {
+      loadConfig();
+      setInterval(loadConfig, 3000);
+    };
+  </script>
+</body>
+</html>
